@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <Product>Sekiro Co-op Zero</Product>
+    <AssemblyTitle>Sekiro Co-op Zero</AssemblyTitle>
+    <Description>Sekiro Co-op Zero - a local co-op launcher for Sekiro: Shadows Die Twice.</Description>
+    <Company>Sekiro Co-op Zero</Company>
+    <Version>0.2.1</Version>
+    <NeutralLanguage>en-US</NeutralLanguage>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+</Project>

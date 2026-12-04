@@ -1,0 +1,340 @@
+<UserControl x:Class="SekiroCoopHub.Presentation.Views.HostGameView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:beh="clr-namespace:SekiroCoopHub.Presentation.Behaviors"
+             xmlns:controls="clr-namespace:SekiroCoopHub.Presentation.Controls"
+             mc:Ignorable="d"
+             d:DesignHeight="900" d:DesignWidth="1180">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Border Padding="30,8,30,30">
+            <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.2*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left column: configuration -->
+                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Host identity" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Style="{StaticResource MutedText}" Margin="0,0,0,14"
+                                       Text="Every player must enter the same co-op password. Sekiro Co-op keeps co-op disabled while the password is empty." />
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,8,0">
+                                    <TextBlock Text="PLAYER NAME" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Style="{StaticResource DarkTextBox}"
+                                             Text="{Binding PlayerName, UpdateSourceTrigger=PropertyChanged}"
+                                             MaxLength="32" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                    <TextBlock Text="CO-OP PASSWORD" Style="{StaticResource FieldLabel}" />
+                                    <PasswordBox Style="{StaticResource DarkPasswordBox}"
+                                                 beh:PasswordBoxAssistant.BindPassword="True"
+                                                 beh:PasswordBoxAssistant.BoundPassword="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Text="PLAYER LIMIT" Style="{StaticResource FieldLabel}" Margin="0,16,0,6" />
+                            <StackPanel Orientation="Horizontal">
+                                <ListBox ItemsSource="{Binding PlayerCountOptions}"
+                                         SelectedItem="{Binding MaxPlayers}"
+                                         ItemContainerStyle="{StaticResource ChoiceChipItem}"
+                                         Background="Transparent" BorderThickness="0" Padding="0">
+                                    <ListBox.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ListBox.ItemsPanel>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding StringFormat='{}{0} players'}" FontSize="11.5"
+                                                       FontWeight="SemiBold" />
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </StackPanel>
+                            <TextBlock Text="{Binding PlayerLimitNote}" Style="{StaticResource MutedText}"
+                                       Margin="0,4,0,0" />
+                            <TextBlock Text="{Binding SlotCoverageNote}" FontSize="10.5"
+                                       Foreground="{StaticResource GoldBrush}" Margin="0,4,0,0"
+                                       TextWrapping="Wrap"
+                                       Visibility="{Binding IsAboveVisibleSlots, Converter={StaticResource BoolToVisibility}}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Transport" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Style="{StaticResource MutedText}" Margin="0,0,0,12"
+                                       Text="ZeroTier is the recommended route: the mod sends UDP over the virtual network, so no router port forwarding is needed. Steam lobbies require the Steam copy of Sekiro on every PC." />
+                            <ListBox ItemsSource="{Binding TransportOptions}"
+                                     SelectedItem="{Binding SelectedTransport}"
+                                     ItemContainerStyle="{StaticResource RadioCardItem}"
+                                     Background="Transparent" BorderThickness="0" Padding="0">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold"
+                                                       Foreground="{StaticResource TextPrimaryBrush}" />
+                                            <TextBlock Text="{Binding Description}" Style="{StaticResource MutedText}"
+                                                       Margin="0,3,0,0" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <TextBlock Text="UDP PORT" Style="{StaticResource FieldLabel}" Margin="0,10,0,5" />
+                            <TextBox Style="{StaticResource DarkTextBox}" Width="140" HorizontalAlignment="Left"
+                                     Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" MaxLength="5" />
+                            <TextBlock Style="{StaticResource MutedText}" Margin="0,5,0,0"
+                                       Text="Sekiro Co-op's default is 28100. Every player must be able to reach this port." />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Adapter to share" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Style="{StaticResource MutedText}" Margin="0,0,0,12"
+                                       Text="The ZeroTier adapter is selected automatically when ZeroTier One is connected. Players on the same ZeroTier network can reach this address without port forwarding." />
+                            <ListBox ItemsSource="{Binding Adapters}"
+                                     SelectedItem="{Binding SelectedAdapter}"
+                                     ItemContainerStyle="{StaticResource RadioCardItem}"
+                                     MaxHeight="230"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     Background="Transparent" BorderThickness="0" Padding="0">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding DisplayName}" FontSize="12.5" FontWeight="SemiBold"
+                                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                                    <TextBlock Text="{Binding AdapterKind}" FontSize="10.5"
+                                                               Foreground="{StaticResource GoldBrush}" />
+                                                    <TextBlock Text="{Binding PrimaryIPv4}" Style="{StaticResource MonoText}"
+                                                               FontSize="10.5" Margin="10,0,0,0" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <Border Grid.Column="1" Background="#22C9A227" BorderBrush="{StaticResource GoldDimBrush}"
+                                                    BorderThickness="1" CornerRadius="4" Padding="6,2"
+                                                    VerticalAlignment="Center"
+                                                    Visibility="{Binding IsZeroTier, Converter={StaticResource BoolToVisibility}}">
+                                                <TextBlock Text="ZEROTIER" FontSize="8.5" FontWeight="Bold"
+                                                           Foreground="{StaticResource GoldBrush}" />
+                                            </Border>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}"
+                            Visibility="{Binding Issues.Count, Converter={StaticResource CountToVisibility}}">
+                        <StackPanel>
+                            <TextBlock Text="Checks" Style="{StaticResource SectionTitle}" />
+                            <ItemsControl ItemsSource="{Binding Issues}" Margin="0,8,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource IssueRow}">
+                                            <TextBlock Text="{Binding}" Style="{StaticResource BodyText}" FontSize="11.5" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Right column: session -->
+                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Join code" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Style="{StaticResource MutedText}" Margin="0,0,0,10"
+                                       Text="Share this address with your companions. The launcher formats it; the mod owns the actual socket." />
+
+                            <Border Style="{StaticResource InsetCard}" Margin="0,0,0,8">
+                                <StackPanel>
+                                    <TextBlock Text="LOCAL ADDRESS"
+                                               Style="{StaticResource FieldLabel}" Margin="0,0,0,2" />
+                                    <TextBlock Text="{Binding LocalJoinCode}"
+                                               FontFamily="{StaticResource MonoFont}" FontSize="19"
+                                               Foreground="{StaticResource GoldBrightBrush}"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <Button Style="{StaticResource SecondaryButton}" Content="Copy local join code"
+                                    Command="{Binding CopyLocalJoinCodeCommand}" HorizontalAlignment="Left" />
+
+                            <TextBlock Text="{Binding JoinCodeNote}" Style="{StaticResource MutedText}"
+                                       Margin="0,10,0,0" />
+
+                            <Border Style="{StaticResource ThinSeparator}" />
+
+                            <StackPanel Visibility="{Binding HasModJoinCode, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Text="MOD-WRITTEN UPnP CODE" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InsetCard}" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding ModJoinCode}" Style="{StaticResource MonoText}"
+                                               Foreground="{StaticResource GoldBrightBrush}" />
+                                </Border>
+                                <Button Style="{StaticResource GhostButton}" Content="Copy mod join code"
+                                        Command="{Binding CopyModJoinCodeCommand}" HorizontalAlignment="Left" />
+                                <TextBlock Style="{StaticResource MutedText}" FontSize="9.5" Margin="0,6,0,0"
+                                           Text="udp_join_code.txt appears after the host rings the Kindred Bell and the mod resolves UPnP." />
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource MutedText}" FontSize="9.5"
+                                       Text="udp_join_code.txt appears after the host rings the Kindred Bell and the mod resolves UPnP."
+                                       Visibility="{Binding HasModJoinCode, Converter={StaticResource InverseBoolToVisibility}}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Party" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Style="{StaticResource MutedText}" Margin="0,0,0,12"
+                                       Text="Slots fill only when the mod's own log reports a companion." />
+                            <ItemsControl ItemsSource="{Binding Slots}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="2" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource PartySlotCard}" Margin="0,0,8,8">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Role}" Style="{StaticResource Overline}"
+                                                           Margin="0,0,0,3" />
+                                                <TextBlock Text="{Binding Ping}" FontSize="10" FontWeight="SemiBold"
+                                                           Foreground="{StaticResource GoldBrush}"
+                                                           Visibility="{Binding Ping, Converter={StaticResource StringToVisibility}}"
+                                                           Margin="0,0,0,2" />
+                                                <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold"
+                                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <Border HorizontalAlignment="Left" Margin="0,4,0,0" CornerRadius="4"
+                                                        Padding="6,1" BorderThickness="1"
+                                                        Background="{Binding StateTone, Converter={StaticResource ToneBrush}, ConverterParameter=soft}"
+                                                        BorderBrush="{Binding StateTone, Converter={StaticResource ToneBrush}}">
+                                                    <TextBlock Text="{Binding StateLabel}" FontSize="8.5" FontWeight="Bold"
+                                                               Foreground="{Binding StateTone, Converter={StaticResource ToneBrush}}" />
+                                                </Border>
+                                                <TextBlock Text="{Binding Status}" FontSize="10"
+                                                           Foreground="{StaticResource GoldBrush}" Margin="0,3,0,0"
+                                                           TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Evidence}" FontSize="9"
+                                                           Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0"
+                                                           TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Session evidence" Style="{StaticResource SectionTitle}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Ellipse Style="{StaticResource StatusDotStyle}"
+                                         Fill="{Binding IsGameRunning, Converter={StaticResource OnlineBrush}}" />
+                                <TextBlock Text="Sekiro process" FontSize="11" Margin="8,0,8,0"
+                                           Foreground="{StaticResource TextMutedBrush}" />
+                                <TextBlock FontSize="11">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="not running" />
+                                            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsGameRunning}" Value="True">
+                                                    <Setter Property="Text" Value="running" />
+                                                    <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                            <Border Style="{StaticResource InsetCard}" Margin="0,10,0,0">
+                                <TextBlock Text="{Binding SessionEvent}" Style="{StaticResource MonoText}" />
+                            </Border>
+                            <TextBlock Text="{Binding SessionToneReason}" Style="{StaticResource MutedText}"
+                                       FontSize="9.5" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="Open your world" Style="{StaticResource SectionTitle}" />
+                                <Border HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        Background="#22C9A227" BorderBrush="{StaticResource GoldDimBrush}"
+                                        BorderThickness="1" CornerRadius="10" Padding="9,3"
+                                        Visibility="{Binding IsPrepared, Converter={StaticResource BoolToVisibility}}">
+                                    <TextBlock Text="CONFIG SAVED" FontSize="9.5" FontWeight="SemiBold"
+                                               Foreground="{StaticResource GoldBrush}" />
+                                </Border>
+                            </Grid>
+                            <TextBlock Style="{StaticResource MutedText}" Margin="0,6,0,12"
+                                       Text="Save host setup writes only verified keys to sekiro_coop_settings.ini and generates a launcher me3 profile. The launcher then starts Sekiro through me3." />
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource SecondaryButton}" Content="Save host setup"
+                                        Command="{Binding PrepareHostCommand}" />
+                                <Button Style="{StaticResource PrimaryButton}" Content="Launch host session"
+                                        Command="{Binding LaunchHostCommand}" Margin="10,0,0,0" />
+                                <Button Style="{StaticResource LinkButton}" Content="Refresh"
+                                        Command="{Binding RefreshCommand}" Margin="14,0,0,0"
+                                        VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource MutedText}" FontSize="9.5" Margin="0,12,0,0"
+                                       Text="The mod log only proves that the game started. Ring the Kindred Bell at the Dilapidated Temple idol to open the world; the in-game overlay is the only authority on the session." />
+                            <Border Style="{StaticResource InsetCard}" Margin="0,10,0,0"
+                                    Visibility="{Binding LastLaunchOutput, Converter={StaticResource StringToVisibility}}">
+                                <TextBlock Text="{Binding LastLaunchOutput}" Style="{StaticResource MonoText}"
+                                           MaxHeight="120" />
+                            </Border>
+                            <WrapPanel Margin="0,12,0,0">
+                                <Button Style="{StaticResource LinkButton}" Content="Network settings"
+                                        Command="{Binding OpenNetworkSettingsCommand}" Margin="0,0,16,0" />
+                                <Button Style="{StaticResource LinkButton}" Content="Mod manager"
+                                        Command="{Binding OpenModManagerCommand}" Margin="0,0,16,0" />
+                                <Button Style="{StaticResource LinkButton}" Content="Mod log"
+                                        Command="{Binding OpenModLogCommand}" Margin="0,0,16,0" />
+                                <Button Style="{StaticResource LinkButton}" Content="Mod folder"
+                                        Command="{Binding OpenModFolderCommand}" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Background="#12140F">
+                        <StackPanel>
+                            <TextBlock Text="No discovery, by design" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="{Binding DiscoveryNote}" Style="{StaticResource BodyText}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+            <controls:ItemGuideView Margin="0,8,0,0" />
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</UserControl>

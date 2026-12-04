@@ -1,0 +1,46 @@
+﻿<Application x:Class="SekiroCoopHub.Presentation.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:SekiroCoopHub.ViewModels;assembly=SekiroCoopHub.ViewModels"
+             xmlns:views="clr-namespace:SekiroCoopHub.Presentation.Views"
+             xmlns:conv="clr-namespace:SekiroCoopHub.Presentation.Converters"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Theme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <conv:BoolToOnlineTextConverter x:Key="BoolToOnlineText" />
+            <conv:BoolToOnlinePlayersTextConverter x:Key="BoolToOnlinePlayersText" />
+
+            <DataTemplate DataType="{x:Type vm:HomeViewModel}">
+                <views:HomeView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:HostGameViewModel}">
+                <views:HostGameView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:JoinGameViewModel}">
+                <views:JoinGameView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:NetworkSettingsViewModel}">
+                <views:NetworkSettingsView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ModManagerViewModel}">
+                <views:ModManagerView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:GameSettingsViewModel}">
+                <views:GameSettingsView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:LogsViewModel}">
+                <views:LogsView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:GitHubViewModel}">
+                <views:GitHubView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:AboutViewModel}">
+                <views:AboutView />
+            </DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

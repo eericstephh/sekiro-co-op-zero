@@ -1,0 +1,278 @@
+<Window x:Class="SekiroCoopHub.Presentation.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        mc:Ignorable="d"
+        Title="Sekiro Co-op Zero"
+        Width="1440" Height="920"
+        MinWidth="1080" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        AllowsTransparency="False"
+        Background="{StaticResource WindowBackgroundBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        FontFamily="{StaticResource UiFont}"
+        Icon="Assets/app.ico"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0"
+                            ResizeBorderThickness="6"
+                            GlassFrameThickness="0"
+                            CornerRadius="0"
+                            UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="46" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="30" />
+            </Grid.RowDefinitions>
+
+            <!-- Title bar -->
+            <Border x:Name="TitleBar" Grid.Row="0" Background="#08090D"
+                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
+                    MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                        <Border Width="30" Height="30" CornerRadius="7" BorderBrush="{StaticResource GoldDimBrush}"
+                                BorderThickness="1" Background="#12161F">
+                            <ContentControl Style="{StaticResource LogoMark}" Width="22" Height="22" />
+                        </Border>
+                        <StackPanel Margin="9,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="SEKIRO CO-OP ZERO" FontSize="11" FontWeight="Bold"
+                                       Foreground="{StaticResource TextPrimaryBrush}" />
+                            <TextBlock Text="co-op launcher" FontSize="9"
+                                       Foreground="{StaticResource TextMutedBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+                        <Border Style="{StaticResource ChipBorder}">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="6" Height="6" VerticalAlignment="Center"
+                                         Fill="{Binding GameOk, Converter={StaticResource OnlineBrush}}" />
+                                <TextBlock Text="{Binding GameChip}" FontSize="10" Margin="6,0,0,0"
+                                           Foreground="{StaticResource TextSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource ChipBorder}">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="6" Height="6" VerticalAlignment="Center"
+                                         Fill="{Binding ModOk, Converter={StaticResource OnlineBrush}}" />
+                                <TextBlock Text="{Binding ModChip}" FontSize="10" Margin="6,0,0,0"
+                                           Foreground="{StaticResource TextSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource ChipBorder}">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="6" Height="6" VerticalAlignment="Center"
+                                         Fill="{Binding Me3Ok, Converter={StaticResource OnlineBrush}}" />
+                                <TextBlock Text="{Binding Me3Chip}" FontSize="10" Margin="6,0,0,0"
+                                           Foreground="{StaticResource TextSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource ChipBorder}">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="6" Height="6" VerticalAlignment="Center"
+                                         Fill="{Binding SteamOk, Converter={StaticResource OnlineBrush}}" />
+                                <TextBlock Text="{Binding SteamChip}" FontSize="10" Margin="6,0,0,0"
+                                           Foreground="{StaticResource TextSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right"
+                                shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button Style="{StaticResource TitleBarButton}" Click="Minimize_Click"
+                                Content="&#xE921;" ToolTip="Minimize" />
+                        <Button Style="{StaticResource TitleBarButton}" Click="Maximize_Click" ToolTip="Maximize">
+                            <TextBlock x:Name="MaximizeGlyph" Text="&#xE922;" FontFamily="{StaticResource IconFont}"
+                                       FontSize="10" />
+                        </Button>
+                        <Button Style="{StaticResource CloseTitleBarButton}" Click="Close_Click"
+                                Content="&#xE8BB;" ToolTip="Close" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Body -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Navigation rail -->
+                <Border Width="{Binding IsCompact, Converter={StaticResource NavWidth}}"
+                        Background="{StaticResource NavBackgroundBrush}"
+                        BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Margin="16,18,16,10">
+                            <ContentControl Style="{StaticResource LogoMark}" Width="48" Height="48"
+                                            HorizontalAlignment="Left" />
+                            <StackPanel Margin="1,8,0,0"
+                                        Visibility="{Binding IsCompact, Converter={StaticResource InverseBoolToVisibility}}">
+                                <TextBlock Text="SEKIRO" FontFamily="{StaticResource DisplayFont}" FontSize="18"
+                                           Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Text="CO-OP ZERO" FontSize="8.5" FontWeight="Bold"
+                                           Foreground="{StaticResource GoldBrush}" Margin="0,1,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <ItemsControl Grid.Row="1" ItemsSource="{Binding NavItems}" Margin="0,4,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource NavButton}"
+                                            ToolTip="{Binding Description}"
+                                            Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding Key}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="30" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="28" Height="28" CornerRadius="6"
+                                                    Background="#191D27" BorderBrush="{StaticResource BorderBrush}"
+                                                    BorderThickness="1">
+                                                <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}"
+                                                           FontSize="13" Foreground="{StaticResource GoldBrush}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center"
+                                                        Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InverseBoolToVisibility}}">
+                                                <TextBlock Text="{Binding Label}" FontSize="12.5" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Hint}" FontSize="9.5"
+                                                           Foreground="{StaticResource TextMutedBrush}" Margin="0,1,0,0" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <StackPanel Grid.Row="2" Margin="16,10,16,16">
+                            <Border Style="{StaticResource ThinSeparator}" Margin="0,0,0,10" />
+                            <TextBlock Text="Sekiro Co-op Zero" FontSize="10" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                            <TextBlock Text="ZeroTier co-op launcher" FontSize="9"
+                                       Foreground="{StaticResource TextMutedBrush}" />
+                            <TextBlock Text="host &amp; join ready" FontSize="9"
+                                       Foreground="{StaticResource TextMutedBrush}" Margin="0,1,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Content -->
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Padding="30,20,30,10">
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock Text="{Binding CurrentPage.Title}"
+                                           FontFamily="{StaticResource DisplayFont}" FontSize="27"
+                                           Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Text="{Binding CurrentPage.Subtitle}" Style="{StaticResource BodyText}"
+                                           Margin="0,4,0,0" MaxWidth="920" HorizontalAlignment="Left" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding CurrentPage.NavWatermark}"
+                                       FontFamily="{StaticResource DisplayFont}" FontSize="50"
+                                       Foreground="#14D9B45C" HorizontalAlignment="Right"
+                                       VerticalAlignment="Center" Margin="0,-6,10,0" IsHitTestVisible="False" />
+                        </Grid>
+                    </Border>
+
+                    <ContentControl x:Name="PageHost" Grid.Row="1" Content="{Binding CurrentPage}"
+                                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                </Grid>
+            </Grid>
+
+            <!-- Status bar -->
+            <Border Grid.Row="2" Background="#07080B" BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="0,1,0,0" Padding="16,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Fill="{Binding StatusTone, Converter={StaticResource ToneBrush}}">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse" BasedOn="{StaticResource StatusDotStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                            <DataTrigger.EnterActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                        <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                         From="1" To="0.25" Duration="0:0:0.7" />
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </DataTrigger.EnterActions>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock Text="{Binding StatusMessage}" FontSize="11"
+                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="8,0,0,0"
+                                   Visibility="{Binding StatusMessage, Converter={StaticResource StringToVisibility}}" />
+                        <TextBlock Text="{Binding BusyMessage}" FontSize="11"
+                                   Foreground="{StaticResource GoldBrush}" Margin="8,0,0,0"
+                                   Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Text="Ready" FontSize="11" Foreground="{StaticResource TextMutedBrush}"
+                                   Margin="8,0,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding IsBusy}" Value="False" />
+                                                <Condition Binding="{Binding HasStatus}" Value="False" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="independent fan launcher" FontSize="10"
+                                   Foreground="{StaticResource TextMutedBrush}" Margin="0,0,12,0" />
+                        <TextBlock Text="v" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
+                        <TextBlock Text="{Binding VersionLabel}" FontSize="10"
+                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

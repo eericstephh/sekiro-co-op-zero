@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>SekiroCoopHub.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.2" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SekiroCoopHub.Core\SekiroCoopHub.Core.csproj" />
+    <ProjectReference Include="..\..\src\SekiroCoopHub.Infrastructure\SekiroCoopHub.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\SekiroCoopHub.ModIntegration\SekiroCoopHub.ModIntegration.csproj" />
+    <ProjectReference Include="..\..\src\SekiroCoopHub.Networking\SekiroCoopHub.Networking.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

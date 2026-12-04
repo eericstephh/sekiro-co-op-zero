@@ -1,0 +1,199 @@
+<UserControl x:Class="SekiroCoopHub.Presentation.Views.LogsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="900" d:DesignWidth="1180">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Border Padding="30,8,30,30">
+            <StackPanel>
+
+                <Border Style="{StaticResource Card}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                            <TextBlock Text="LEVEL" Style="{StaticResource FieldLabel}" />
+                            <ListBox ItemsSource="{Binding LevelOptions}"
+                                     SelectedItem="{Binding SelectedLevel}"
+                                     ItemContainerStyle="{StaticResource ChoiceChipItem}"
+                                     Background="Transparent" BorderThickness="0" Padding="0">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" FontSize="10.5" FontWeight="SemiBold" />
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Margin="0,0,16,0" Width="230">
+                            <TextBlock Text="SEARCH" Style="{StaticResource FieldLabel}" />
+                            <TextBox Style="{StaticResource DarkTextBox}"
+                                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" VerticalAlignment="Bottom" Orientation="Horizontal"
+                                    Margin="0,0,16,10">
+                            <CheckBox Style="{StaticResource SwitchCheckBox}"
+                                      IsChecked="{Binding AutoRefresh}" VerticalAlignment="Center" />
+                            <TextBlock Text="Live refresh" FontSize="11.5" Margin="10,0,0,0"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding EntryCountLabel}" Style="{StaticResource MutedText}"
+                                       FontSize="10" Margin="16,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Bottom">
+                            <Button Style="{StaticResource SecondaryButton}" Content="Refresh"
+                                    Command="{Binding RefreshCommand}" />
+                            <Button Style="{StaticResource GhostButton}" Content="Copy diagnostics"
+                                    Command="{Binding CopyDiagnosticsCommand}" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.5*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,8,16">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="Launcher log" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="{Binding AppLogPath}" Style="{StaticResource MonoText}"
+                                           FontSize="9" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                           MaxWidth="360" TextTrimming="CharacterEllipsis" />
+                            </Grid>
+
+                            <ListBox ItemsSource="{Binding Entries}"
+                                     Height="470" Margin="0,10,0,0"
+                                     Background="{StaticResource InputBackgroundBrush}"
+                                     BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                     Padding="8"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     VirtualizingStackPanel.IsVirtualizing="True"
+                                     VirtualizingStackPanel.VirtualizationMode="Recycling">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Margin" Value="0,0,0,4" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <ContentPresenter />
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="70" />
+                                                <ColumnDefinition Width="46" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}"
+                                                       Style="{StaticResource MonoText}" FontSize="9.5"
+                                                       Foreground="{StaticResource TextMutedBrush}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding LevelLabel}" FontSize="9"
+                                                       FontWeight="Bold"
+                                                       Foreground="{Binding LevelLabel, Converter={StaticResource LevelBrush}}" />
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="{Binding Category}" FontSize="9"
+                                                           Foreground="{StaticResource GoldBrush}" />
+                                                <TextBlock Text="{Binding Message}" FontSize="10.5"
+                                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                                           TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Exception}" FontSize="9"
+                                                           Foreground="{StaticResource TextMutedBrush}"
+                                                           TextWrapping="Wrap"
+                                                           Visibility="{Binding Exception, Converter={StaticResource StringToVisibility}}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <WrapPanel Margin="0,10,0,0">
+                                <Button Style="{StaticResource SecondaryButton}" Content="Export report"
+                                        Command="{Binding ExportDiagnosticsCommand}" Margin="0,0,8,8" />
+                                <Button Style="{StaticResource SecondaryButton}" Content="Copy visible logs"
+                                        Command="{Binding CopyVisibleCommand}" Margin="0,0,8,8" />
+                                <Button Style="{StaticResource GhostButton}" Content="Export visible logs"
+                                        Command="{Binding ExportVisibleLogsCommand}" Margin="0,0,8,8" />
+                                <Button Style="{StaticResource LinkButton}" Content="Clear view"
+                                        Command="{Binding ClearViewCommand}" Margin="0,0,16,8"
+                                        VerticalAlignment="Center"
+                                        ToolTip="Hides the entries currently on screen. Log files are never deleted." />
+                                <Button Style="{StaticResource LinkButton}" Content="Open launcher log"
+                                        Command="{Binding OpenAppLogCommand}" Margin="0,0,16,8"
+                                        VerticalAlignment="Center" />
+                                <Button Style="{StaticResource LinkButton}" Content="Open log folder"
+                                        Command="{Binding OpenAppLogFolderCommand}" Margin="0,0,16,8"
+                                        VerticalAlignment="Center" />
+                            </WrapPanel>
+                            <TextBlock Style="{StaticResource MutedText}" FontSize="9.5" Margin="0,2,0,0"
+                                       Text="Clear view only resets this screen. Export visible logs writes the filtered rows to a new file and leaves the original log files untouched." />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Session snapshot" Style="{StaticResource SectionTitle}" />
+                                <Border Style="{StaticResource InsetCard}" Margin="0,8,0,0">
+                                    <TextBlock Text="{Binding SessionSummary}" Style="{StaticResource BodyText}"
+                                               FontSize="11" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Sekiro Co-op log" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="{Binding ModLogNote}" Style="{StaticResource MutedText}"
+                                           Margin="0,2,0,8" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <Ellipse Style="{StaticResource StatusDotStyle}"
+                                             Fill="{Binding ModLogExists, Converter={StaticResource OnlineBrush}}" />
+                                    <TextBlock Text="{Binding ModLogLastWrite}" Style="{StaticResource MutedText}"
+                                               FontSize="9.5" Margin="7,0,0,0" />
+                                </StackPanel>
+                                <TextBox Style="{StaticResource DarkTextBox}"
+                                         Text="{Binding ModLogTail, Mode=OneWay}"
+                                         IsReadOnly="True"
+                                         AcceptsReturn="True" TextWrapping="NoWrap"
+                                         Height="330"
+                                         FontFamily="{StaticResource MonoFont}" FontSize="10"
+                                         VerticalScrollBarVisibility="Auto"
+                                         HorizontalScrollBarVisibility="Auto" />
+                                <TextBlock Text="{Binding ModLogPath}" Style="{StaticResource MonoText}"
+                                           FontSize="9" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" />
+                                <Button Style="{StaticResource LinkButton}" Content="Open the mod log"
+                                        Command="{Binding OpenModLogCommand}" HorizontalAlignment="Left"
+                                        Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</UserControl>

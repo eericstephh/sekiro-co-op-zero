@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>SekiroCoopHub.Presentation</RootNamespace>
+    <AssemblyName>SekiroCoopZero</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+    <!-- me3.exe, me3-launcher.exe, me3_mod_host.dll and sekiro_coop.dll are shipped
+         next to SekiroCoopZero.exe so the launcher can run me3 without extracting. -->
+    <None Include="Resources\me3.exe" Link="me3.exe" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Resources\me3-launcher.exe" Link="me3-launcher.exe" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Resources\me3_mod_host.dll" Link="me3_mod_host.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Resources\sekiro_coop.dll" Link="sekiro_coop.dll" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Full Sekiro Co-op package. The launcher copies it into the user's mod
+         folder on first run, so the ZIP needs no separate mod install step. -->
+    <None Include="Resources\mods\**\*" Link="mods\%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SekiroCoopHub.Core\SekiroCoopHub.Core.csproj" />
+    <ProjectReference Include="..\SekiroCoopHub.Infrastructure\SekiroCoopHub.Infrastructure.csproj" />
+    <ProjectReference Include="..\SekiroCoopHub.ModIntegration\SekiroCoopHub.ModIntegration.csproj" />
+    <ProjectReference Include="..\SekiroCoopHub.Networking\SekiroCoopHub.Networking.csproj" />
+    <ProjectReference Include="..\SekiroCoopHub.ViewModels\SekiroCoopHub.ViewModels.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
+  </ItemGroup>
+</Project>

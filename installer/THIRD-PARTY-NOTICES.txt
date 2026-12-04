@@ -1,0 +1,23 @@
+THIRD-PARTY NOTICES
+===================
+
+Sekiro Co-op Hub bundles or installs the following third-party components.
+
+1) me3  (folder: me3\)
+   License: MIT OR Apache-2.0.
+   Full texts: me3\LICENSE-MIT and me3\LICENSE-APACHE.
+   Project: https://github.com/garyttierney/me3
+
+2) Sekiro Together 1.0.11-beta  (file: mod\sekiro-together-v1.0.11-beta.zip)
+   Installed by the launcher exactly as the official release ZIP ships it.
+   - MIT License, Copyright (c) 2026 Tihvert: LICENSE.txt inside the mod ZIP.
+   - Vendored code under MIT NON-AI and Apache-2.0 NON-AI terms:
+     licenses\LICENSE-MIT-NON-AI and licenses\LICENSE-ASL2-NON-AI inside the mod ZIP.
+   - Third-party list: licenses\THIRD-PARTY.txt inside the mod ZIP.
+   - The NON-AI licenses forbid including this software in datasets that train or
+     improve machine-learning models. Keep the license files when copying the mod.
+
+3) Sekiro Co-op Hub launcher  (SekiroCoopHub.exe and its files)
+   No license has been chosen for the launcher itself yet. Its third-party
+   dependencies (the .NET runtime libraries shipped in this folder) are covered
+   by their own MIT-style licenses in the packaged .NET distribution.

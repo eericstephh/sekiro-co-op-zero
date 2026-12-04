@@ -1,0 +1,483 @@
+<UserControl x:Class="SekiroCoopHub.Presentation.Views.GameSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="1400" d:DesignWidth="1180">
+    <UserControl.Resources>
+        <Style x:Key="LaunchOptionCard" TargetType="Border" BasedOn="{StaticResource InsetCard}">
+            <Setter Property="Padding" Value="16" />
+        </Style>
+
+        <DataTemplate x:Key="SettingRowTemplate">
+            <Border Background="{StaticResource InputBackgroundBrush}"
+                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                    CornerRadius="6" Padding="14,11" Margin="0,0,0,6">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Margin="0,0,16,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Label}" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextPrimaryBrush}" />
+                            <Border Background="#1ED9A441" BorderBrush="#66D9A441" BorderThickness="1"
+                                    CornerRadius="4" Padding="5,1" Margin="8,0,0,0"
+                                    Visibility="{Binding RequiresRestart, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Text="RESTART" FontSize="8" FontWeight="Bold"
+                                           Foreground="{StaticResource WarningBrush}" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Description}" Style="{StaticResource MutedText}"
+                                   Margin="0,3,0,0" />
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <TextBlock Text="{Binding Key}" Style="{StaticResource MonoText}" FontSize="9.5"
+                                       Foreground="{StaticResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding ScopeNote}" FontSize="9.5"
+                                       Foreground="{StaticResource TextMutedBrush}" Margin="12,0,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Grid Grid.Column="1" VerticalAlignment="Center">
+                        <CheckBox Style="{StaticResource SwitchCheckBox}"
+                                  IsChecked="{Binding BoolValue}"
+                                  HorizontalAlignment="Right" VerticalAlignment="Center"
+                                  Visibility="{Binding IsToggle, Converter={StaticResource BoolToVisibility}}" />
+
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                                    Visibility="{Binding IsNumber, Converter={StaticResource BoolToVisibility}}">
+                            <TextBox Style="{StaticResource DarkTextBox}" Width="84" TextAlignment="Right"
+                                     Text="{Binding NumberText, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Text="{Binding RangeLabel}" Style="{StaticResource MutedText}"
+                                       FontSize="9.5" Margin="8,0,0,0" VerticalAlignment="Center" MinWidth="58" />
+                        </StackPanel>
+
+                        <ListBox ItemsSource="{Binding Choices}"
+                                 SelectedItem="{Binding SelectedChoice}"
+                                 ItemContainerStyle="{StaticResource ChoiceChipItem}"
+                                 Width="280"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 Background="Transparent" BorderThickness="0" Padding="0"
+                                 Visibility="{Binding IsChoice, Converter={StaticResource BoolToVisibility}}">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel HorizontalAlignment="Right" />
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Label}" FontSize="10.5" FontWeight="SemiBold" />
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Border Padding="30,8,30,30">
+            <StackPanel>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,16,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Style="{StaticResource StatusDotStyle}"
+                                             Fill="{Binding InstallationTone, Converter={StaticResource ToneBrush}}" />
+                                    <TextBlock Text="GAME INSTALLATION" Style="{StaticResource Overline}" Margin="8,0,0,0" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding InstallationStatus}" FontFamily="{StaticResource DisplayFont}"
+                                           FontSize="22" Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Text="{Binding InstallationDetail}" Style="{StaticResource MutedText}"
+                                           Margin="0,4,0,0" HorizontalAlignment="Left" />
+                            </StackPanel>
+
+                            <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top" MaxWidth="380">
+                                <Button Style="{StaticResource PrimaryButton}" Content="Detect Automatically"
+                                        Command="{Binding DetectGameCommand}" Margin="0,0,8,8" />
+                                <Button Style="{StaticResource SecondaryButton}" Content="Choose Game Folder"
+                                        Command="{Binding BrowseGameFolderCommand}" Margin="0,0,8,8" />
+                                <Button Style="{StaticResource SecondaryButton}" Content="Open Game Folder"
+                                        Command="{Binding OpenGameFolderCommand}" Margin="0,0,8,8" />
+                            </WrapPanel>
+                        </Grid>
+
+                        <Border Style="{StaticResource InsetCard}" Margin="0,14,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Text="Executable" Style="{StaticResource FieldLabel}"
+                                           Margin="0,0,20,10" />
+                                <TextBlock Grid.Column="1" Text="{Binding ExecutablePath}" Style="{StaticResource MonoText}"
+                                           Margin="0,0,0,10" TextTrimming="CharacterEllipsis" />
+
+                                <TextBlock Grid.Row="1" Text="Executable status" Style="{StaticResource FieldLabel}"
+                                           Margin="0,0,20,10" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ExecutableStatus}"
+                                           Style="{StaticResource ValueText}" Margin="0,0,0,10" />
+
+                                <TextBlock Grid.Row="2" Text="Executable metadata" Style="{StaticResource FieldLabel}"
+                                           Margin="0,0,20,10" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding ExecutableVersion}"
+                                           Style="{StaticResource MonoText}" Margin="0,0,0,10" />
+
+                                <TextBlock Grid.Row="3" Text="Game build" Style="{StaticResource FieldLabel}"
+                                           Margin="0,0,20,10" />
+                                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding GameBuild}"
+                                           Style="{StaticResource MonoText}" Margin="0,0,0,10" />
+
+                                <TextBlock Grid.Row="4" Text="Standalone launch" Style="{StaticResource FieldLabel}"
+                                           Margin="0,0,20,10" />
+                                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding StandaloneAvailability}"
+                                           Style="{StaticResource ValueText}" Margin="0,0,0,10" />
+
+                                <TextBlock Grid.Row="5" Text="Game folder" Style="{StaticResource FieldLabel}"
+                                           Margin="0,0,20,0" />
+                                <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding GamePath}"
+                                           Style="{StaticResource MonoText}" TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </Border>
+
+                        <TextBlock Text="{Binding VersionDetail}" Style="{StaticResource MutedText}"
+                                   Margin="0,8,0,0" MaxWidth="900" HorizontalAlignment="Left" />
+                        <TextBlock Text="{Binding GameBuildDetail}" Style="{StaticResource MutedText}"
+                                   Margin="0,4,0,0" MaxWidth="900" HorizontalAlignment="Left" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,16,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Style="{StaticResource StatusDotStyle}"
+                                             Fill="{Binding SteamTone, Converter={StaticResource ToneBrush}}" />
+                                    <TextBlock Text="STEAM INTEGRATION" Style="{StaticResource Overline}"
+                                               Margin="8,0,0,0" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding SteamManifestStatus}" FontSize="15" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimaryBrush}" />
+                            </StackPanel>
+
+                            <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <Button Style="{StaticResource SecondaryButton}" Content="Verify in Steam"
+                                        Command="{Binding VerifySteamFilesCommand}" Margin="0,0,8,8" />
+                                <Button Style="{StaticResource GhostButton}" Content="Open Steam Store"
+                                        Command="{Binding OpenSteamStoreCommand}" Margin="0,0,8,8" />
+                            </WrapPanel>
+                        </Grid>
+
+                        <Border Style="{StaticResource InsetCard}" Margin="0,10,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Text="Installation" Style="{StaticResource FieldLabel}"
+                                           Margin="0,0,20,9" />
+                                <TextBlock Grid.Column="1" Text="{Binding SteamInstallStatus}"
+                                           Style="{StaticResource ValueText}" Margin="0,0,0,9" />
+
+                                <TextBlock Grid.Row="1" Text="Process" Style="{StaticResource FieldLabel}"
+                                           Margin="0,0,20,9" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SteamProcessStatus}"
+                                           Style="{StaticResource ValueText}" Margin="0,0,0,9" />
+
+                                <TextBlock Grid.Row="2" Text="Manifest" Style="{StaticResource FieldLabel}"
+                                           Margin="0,0,20,9" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SteamManifestStatus}"
+                                           Style="{StaticResource ValueText}" Margin="0,0,0,9" />
+
+                                <TextBlock Grid.Row="3" Text="Manifest build" Style="{StaticResource FieldLabel}"
+                                           Margin="0,0,20,0" />
+                                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SteamBuild}"
+                                           Style="{StaticResource MonoText}" />
+                            </Grid>
+                        </Border>
+
+                        <TextBlock Text="{Binding SteamNote}" Style="{StaticResource MutedText}"
+                                   Margin="0,8,0,0" MaxWidth="900" HorizontalAlignment="Left" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,16,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Style="{StaticResource StatusDotStyle}"
+                                             Fill="{Binding MultiplayerTone, Converter={StaticResource ToneBrush}}" />
+                                    <TextBlock Text="MULTIPLAYER MOD COMPATIBILITY" Style="{StaticResource Overline}"
+                                               Margin="8,0,0,0" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding MultiplayerStatus}" FontSize="15" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Text="{Binding MultiplayerDetail}" Style="{StaticResource MutedText}"
+                                           Margin="0,3,0,0" HorizontalAlignment="Left" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <Button Style="{StaticResource LinkButton}" Content="Open INI"
+                                        Command="{Binding OpenModSettingsFileCommand}" Margin="0,0,14,0" />
+                                <Button Style="{StaticResource LinkButton}" Content="Refresh"
+                                        Command="{Binding RefreshCommand}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Style="{StaticResource InsetCard}" Margin="0,12,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Text="Sekiro Co-op" Style="{StaticResource FieldLabel}"
+                                           Margin="0,0,20,9" />
+                                <StackPanel Grid.Column="1" Margin="0,0,0,9">
+                                    <TextBlock Text="{Binding ModStatus}" Style="{StaticResource ValueText}" />
+                                    <TextBlock Text="{Binding ModDetail}" Style="{StaticResource MutedText}"
+                                               Margin="0,2,0,0" />
+                                </StackPanel>
+
+                                <TextBlock Grid.Row="1" Text="Target version" Style="{StaticResource FieldLabel}"
+                                           Margin="0,0,20,9" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding RequiredGameVersion}"
+                                           Style="{StaticResource ValueText}" Margin="0,0,0,9" />
+
+                                <TextBlock Grid.Row="2" Text="Executable metadata" Style="{StaticResource FieldLabel}"
+                                           Margin="0,0,20,9" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding DetectedGameVersion}"
+                                           Style="{StaticResource MonoText}" Margin="0,0,0,9" />
+
+                                <TextBlock Grid.Row="3" Text="Game build" Style="{StaticResource FieldLabel}"
+                                           Margin="0,0,20,9" />
+                                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding DetectedGameBuild}"
+                                           Style="{StaticResource MonoText}" Margin="0,0,0,9" />
+
+                                <TextBlock Grid.Row="4" Text="Compatibility" Style="{StaticResource FieldLabel}"
+                                           Margin="0,0,20,9" />
+                                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding CompatibilityStateLabel}"
+                                           Style="{StaticResource ValueText}" Margin="0,0,0,9" />
+
+                                <TextBlock Grid.Row="5" Text="Mod configuration" Style="{StaticResource FieldLabel}"
+                                           Margin="0,0,20,9" />
+                                <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding ModSettingsStatus}"
+                                           Style="{StaticResource ValueText}" Margin="0,0,0,9" />
+
+                                <TextBlock Grid.Row="6" Text="me3 loader" Style="{StaticResource FieldLabel}"
+                                           Margin="0,0,20,0" />
+                                <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding Me3Status}"
+                                           Style="{StaticResource MonoText}" TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="LAUNCH OPTIONS" Style="{StaticResource Overline}" />
+                        <TextBlock Text="Two independent launch paths" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Style="{StaticResource MutedText}" Margin="0,0,0,12"
+                                   Text="One starts the executable directly; the other starts the verified multiplayer path. Neither path silently falls back to the other." />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Style="{StaticResource LaunchOptionCard}" Margin="0,0,8,0">
+                                <StackPanel>
+                                    <TextBlock Text="LAUNCH GAME (NO MODS)" Style="{StaticResource Overline}" />
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Launch Game (No Mods)"
+                                            Command="{Binding LaunchStandaloneCommand}"
+                                            IsEnabled="{Binding CanLaunchStandalone}"
+                                            HorizontalAlignment="Left" />
+                                    <TextBlock Text="{Binding StandaloneDescription}" Style="{StaticResource MutedText}"
+                                               Margin="0,10,0,0" />
+                                    <TextBlock Text="{Binding StandaloneCompatibilityNote}" Style="{StaticResource MutedText}"
+                                               Foreground="{StaticResource TextSecondaryBrush}" Margin="0,8,0,0" />
+                                    <Border Style="{StaticResource InsetCard}" Margin="0,10,0,0"
+                                            Visibility="{Binding StandaloneLaunchMessage, Converter={StaticResource StringToVisibility}}">
+                                        <TextBlock Text="{Binding StandaloneLaunchMessage}" Style="{StaticResource MonoText}"
+                                                   FontSize="10.5" />
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="1" Style="{StaticResource LaunchOptionCard}" Margin="8,0,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="LAUNCH WITH SEKIRO CO-OP" Style="{StaticResource Overline}" />
+                                    <Button Style="{StaticResource PrimaryButton}" Content="Launch with Sekiro Co-op"
+                                            Command="{Binding LaunchModdedCommand}"
+                                            IsEnabled="{Binding CanLaunchModded}"
+                                            HorizontalAlignment="Left" />
+                                    <TextBlock Text="{Binding ModdedDescription}" Style="{StaticResource MutedText}"
+                                               Margin="0,10,0,0" />
+                                    <TextBlock Text="{Binding ModLaunchBlockers}" Style="{StaticResource MutedText}"
+                                               Foreground="{StaticResource WarningBrush}" Margin="0,8,0,0"
+                                               Visibility="{Binding ModLaunchBlockers, Converter={StaticResource StringToVisibility}}" />
+                                    <Border Style="{StaticResource InsetCard}" Margin="0,10,0,0"
+                                            Visibility="{Binding ModdedLaunchMessage, Converter={StaticResource StringToVisibility}}">
+                                        <TextBlock Text="{Binding ModdedLaunchMessage}" Style="{StaticResource MonoText}"
+                                                   FontSize="10.5" />
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="SEKIRO CO-OP GAMEPLAY SETTINGS" Style="{StaticResource Overline}" />
+                        <TextBlock Text="{Binding SettingsSourceNote}" Style="{StaticResource MutedText}"
+                                   Margin="0,0,0,2" />
+                        <TextBlock Text="{Binding ModSettingsPath}" Style="{StaticResource MonoText}"
+                                   FontSize="9.5" Margin="0,2,0,0" />
+
+                        <StackPanel Visibility="{Binding ModWarnings.Count, Converter={StaticResource CountToVisibility}}"
+                                    Margin="0,10,0,0">
+                            <ItemsControl ItemsSource="{Binding ModWarnings}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource IssueRow}">
+                                            <TextBlock Text="{Binding}" Style="{StaticResource BodyText}" FontSize="11" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <TextBlock Text="Gameplay" Style="{StaticResource Overline}" Margin="0,10,0,8" />
+                        <ItemsControl ItemsSource="{Binding GameplaySettings}"
+                                      ItemTemplate="{StaticResource SettingRowTemplate}" />
+
+                        <TextBlock Text="Display" Style="{StaticResource Overline}" Margin="0,14,0,8" />
+                        <ItemsControl ItemsSource="{Binding DisplaySettings}"
+                                      ItemTemplate="{StaticResource SettingRowTemplate}" />
+
+                        <TextBlock Text="Advanced" Style="{StaticResource Overline}" Margin="0,14,0,8" />
+                        <TextBlock Text="{Binding AdvancedNote}" Style="{StaticResource MutedText}" Margin="0,-4,0,8" />
+                        <ItemsControl ItemsSource="{Binding AdvancedSettings}"
+                                      ItemTemplate="{StaticResource SettingRowTemplate}" />
+
+                        <Border Style="{StaticResource ThinSeparator}" />
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource PrimaryButton}" Content="Save gameplay settings"
+                                    Command="{Binding SaveGameplayCommand}" />
+                            <Button Style="{StaticResource SecondaryButton}" Content="Show defaults"
+                                    Command="{Binding RestoreDefaultsCommand}" Margin="10,0,0,0" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding SaveNote}" Style="{StaticResource MutedText}" Margin="0,10,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.1*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                            <TextBlock Text="Settings backups" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="{Binding BackupSummary}" Style="{StaticResource MutedText}"
+                                       Margin="0,2,0,10" />
+                            <ListBox ItemsSource="{Binding Backups}"
+                                     SelectedItem="{Binding SelectedBackup}"
+                                     ItemContainerStyle="{StaticResource RadioCardItem}"
+                                     MaxHeight="220"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     Background="Transparent" BorderThickness="0" Padding="0">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding DisplayName}" FontSize="12"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding CreatedUtc, StringFormat='{}{0:g}'}"
+                                                           Style="{StaticResource MutedText}" FontSize="9.5" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="{Binding SizeBytes, StringFormat='{}{0:N0} B'}"
+                                                       Style="{StaticResource MonoText}" FontSize="9.5"
+                                                       VerticalAlignment="Center" Margin="10,0,0,0" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <WrapPanel Margin="0,10,0,0">
+                                <Button Style="{StaticResource SecondaryButton}" Content="Create backup"
+                                        Command="{Binding CreateBackupCommand}" Margin="0,0,8,8" />
+                                <Button Style="{StaticResource SecondaryButton}" Content="Restore selected"
+                                        Command="{Binding RestoreBackupCommand}" Margin="0,0,8,8" />
+                                <Button Style="{StaticResource LinkButton}" Content="Open backup folder"
+                                        Command="{Binding OpenBackupFolderCommand}" Margin="0,0,8,8"
+                                        VerticalAlignment="Center" />
+                            </WrapPanel>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                            <TextBlock Text="What is protected" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="{Binding BackupNote}" Style="{StaticResource BodyText}" Margin="0,4,0,10" />
+                            <TextBlock Text="BACKUP FOLDER" Style="{StaticResource FieldLabel}" />
+                            <TextBlock Text="{Binding BackupFolder}" Style="{StaticResource MonoText}" FontSize="9.5" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</UserControl>
