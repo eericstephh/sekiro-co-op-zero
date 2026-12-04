@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/banner.jpg" alt="Sekiro Co-op Zero — Moonlit Ronin, Castle of Snow" width="100%">
+
 # Sekiro Co-op Zero
 
 **یک لانچر ویندوزی برای بازی دو نفره در Sekiro — با یک کلیک هاست/جوین روی ZeroTier**
