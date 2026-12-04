@@ -182,6 +182,8 @@ The mod stores its password in plain text inside its own INI. Keep that folder p
 
 Requires the **.NET 8 SDK** on Windows.
 
+> The source tree does not include the third-party binaries (me3 and the mod). A source build compiles and runs, but the automatic mod install needs the release package, or those files copied into `src/SekiroCoopHub.Presentation/Resources`.
+
 ```powershell
 git clone https://github.com/eericstephh/sekiro-co-op-zero.git
 cd sekiro-co-op-zero
@@ -383,6 +385,8 @@ ZeroTier همهٔ بازیکن‌ها را در یک LAN مجازی قرار م�
 ## ساخت از سورس
 
 به **.NET 8 SDK** روی ویندوز نیاز دارد.
+
+> مخزن سورس باینری‌های شخص ثالث (me3 و ماد) را ندارد. بیلد از سورس کامپایل و اجرا می‌شود، ولی نصب خودکار ماد به بستهٔ ریلیز نیاز دارد، یا باید آن فایل‌ها را در `src/SekiroCoopHub.Presentation/Resources` قرار بدهی.
 
 ```powershell
 git clone https://github.com/eericstephh/sekiro-co-op-zero.git

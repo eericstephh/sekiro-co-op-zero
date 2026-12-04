@@ -12,11 +12,13 @@
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
     <!-- me3.exe, me3-launcher.exe, me3_mod_host.dll and sekiro_coop.dll are shipped
-         next to SekiroCoopZero.exe so the launcher can run me3 without extracting. -->
-    <None Include="Resources\me3.exe" Link="me3.exe" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="Resources\me3-launcher.exe" Link="me3-launcher.exe" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="Resources\me3_mod_host.dll" Link="me3_mod_host.dll" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="Resources\sekiro_coop.dll" Link="sekiro_coop.dll" CopyToOutputDirectory="PreserveNewest" />
+         next to SekiroCoopZero.exe so the launcher can run me3 without extracting.
+         They are not committed (third-party binaries), so a clean source checkout
+         builds without them; copy the files into Resources\ to bundle them. -->
+    <None Include="Resources\me3.exe" Link="me3.exe" CopyToOutputDirectory="PreserveNewest" Condition="Exists('Resources\me3.exe')" />
+    <None Include="Resources\me3-launcher.exe" Link="me3-launcher.exe" CopyToOutputDirectory="PreserveNewest" Condition="Exists('Resources\me3-launcher.exe')" />
+    <None Include="Resources\me3_mod_host.dll" Link="me3_mod_host.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('Resources\me3_mod_host.dll')" />
+    <None Include="Resources\sekiro_coop.dll" Link="sekiro_coop.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('Resources\sekiro_coop.dll')" />
     <!-- Full Sekiro Co-op package. The launcher copies it into the user's mod
          folder on first run, so the ZIP needs no separate mod install step. -->
     <None Include="Resources\mods\**\*" Link="mods\%(RecursiveDir)%(Filename)%(Extension)"
