@@ -1,70 +1,68 @@
 # Installation and play
 
-## 1. Install the requirements
+This guide matches **Sekiro Co-op Zero 0.2.1**. The main [README](../README.md) has the same steps for English and Persian readers.
 
-1. Install **Sekiro: Shadows Die Twice on Steam** and make sure it is version **1.06**. Verify game files in Steam if you are unsure. The launcher shows Windows executable metadata (for example `1.5.0.0`) but does not treat it as the actual game build. Multiplayer compatibility is marked compatible only when a trusted build verification succeeds; otherwise it stays unknown and the modded launch is blocked. A valid executable can still be started with **Launch Game (No Mods)**, and a missing Steam manifest alone does not make the installation unsupported.
-2. Install **me3** from [garyttierney/me3 releases](https://github.com/garyttierney/me3/releases). By default the launcher looks for `%LOCALAPPDATA%\Programs\me3\me3.exe`; you can set a different path in Mod Manager.
-3. Download the official **Sekiro Co-op** release from [Tihvert/sekiro-coop releases](https://github.com/Tihvert/sekiro-coop/releases). Do not install the mod into the game folder.
+## 1. Requirements
 
-## 2. Install the launcher and the mod
+1. **Windows 10/11, 64-bit.**
+2. **Sekiro: Shadows Die Twice, version 1.06.** A Steam install needs Steam running; a game folder Steam does not manage can be selected manually in **Game Settings**.
+3. **[.NET 8 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/8.0)** for the portable package.
+4. **[ZeroTier One](https://www.zerotier.com/download/)** for internet co-op. Every player must join the same network.
+5. The co-op mod is **bundled** in the portable package and installed automatically. No separate download is needed.
 
-1. Build or obtain the launcher (see [README](../README.md)) and start `SekiroCoopZero.exe`.
-2. Open **Mod Manager**. Either:
-   - choose **Install release ZIP** and select the downloaded Sekiro Co-op ZIP. The launcher extracts it safely into `%LOCALAPPDATA%\SekiroCoopHub\mods`, or
-   - choose **Select mod folder** and pick the folder that contains `sekiro_coop.dll`.
-3. Review the verification panel:
-   - the ZIP SHA-256 is checked against the pinned 1.0.11-beta archive hash, and the DLL plus the four upstream license/notice files against their pinned hashes;
-   - a pinned archive or a matching DLL with intact notices is labelled the **official release**; anything else installed from a user ZIP is labelled **Unverified** and cannot launch the mod;
-   - the launcher says *Official release; source commit not publicly available for this binary*, because the 1.0.11-beta binary was built from an unpublished commit (`f7ada4353b`);
-   - a `sekirohub-install.json` record stores version, hashes, provenance, archive/release verification flags, and install time.
-4. The launcher generates `launcher-sekiro-coop.me3` in that folder; it leaves the official me3 profile untouched.
-5. Every import keeps its own versioned folder. To switch back, use **Installed versions → Use selected version**; switching never deletes anything.
-6. Start Steam if the Home page shows "Steam not running".
+Iranian players can use the public ZeroTier servers from [Bazitory](https://bazitory.com/zerotier); every player must join the same server.
+
+## 2. First launch
+
+1. Extract the portable ZIP to a permanent folder, outside the game folder.
+2. Run `SekiroCoopZero.exe`. On SmartScreen choose **More info → Run anyway**.
+3. The launcher installs and verifies the bundled **Sekiro Co-op `1.0.11-beta`** mod into `%LOCALAPPDATA%\SekiroCoopHub\mods`.
+4. Allow the launcher through Windows Firewall on **Private** networks. The launcher also creates a rule for UDP `28100` and `28110`; the first time needs one UAC confirmation.
+5. If the game was not detected, select its folder in **Game Settings**.
+
+The launcher never reads or writes the normal save (`S0000.sl2`) and never moves saves.
 
 ## 3. Host a session
 
 1. Open **Host Game**.
-2. Set the shared password (an empty password disables co-op), a player name, and the player limit (2-6, the range the mod accepts). The launcher renders four party slots; players above four only appear in the mod's in-game overlay.
-3. Choose a transport:
-   - **ZeroTier / LAN (UDP)** is the default and the only option for a game folder Steam does not manage. It sends the mod's UDP traffic over the selected adapter.
-   - **Steam lobby** and **Automatic** appear only for Steam installs.
-4. Join the same ZeroTier network as your companions and let the launcher select the ZeroTier adapter (it does this automatically while "ZeroTier first" is on in **Network**). Keep UDP port 28100. Copy the displayed join code (`192.168.x.x:28100`) and share it; with ZeroTier no router port forwarding is needed.
-5. Press **Save host setup**, then **Launch host session**.
-6. In the game, rest at the Dilapidated Temple idol and use the **Kindred Bell**. If you play over the internet without ZeroTier or a Steam lobby, the mod may write `udp_join_code.txt` with a UPnP address; share that code only with your party.
+2. Set a player name, a shared password (empty disables co-op), and the player limit (2–6).
+3. Keep the transport on **ZeroTier / LAN (UDP)** and the port on `28100`. Let the launcher prefer the ZeroTier adapter.
+4. **Save host setup**, then **Launch host session**.
+5. In game, rest at the Dilapidated Temple idol and ring the **Kindred Bell**.
+6. Stay in game. Other launchers on the same ZeroTier network see the host on **Home** with a **Join this world** button.
 
 ## 4. Join a session
 
-1. Open **Join Game**.
-2. Enter the same password and your player name.
-3. Select the transport that matches the host. On ZeroTier, paste the host's ZeroTier address and port; on a LAN, paste the host's private address. Hostnames are not accepted by the mod.
-4. Press **Save join setup**, then **Launch and join**.
-5. In the game, rest at the Dilapidated Temple idol and use the **Kindred Charm**.
+1. Open **Join Game**, or press **Join this world** on the host card in **Home**.
+2. Enter the same password and a player name.
+3. Enter the host's `IP:port` or paste the join code.
+4. **Save join setup**, then **Launch and join**.
+5. In game, rest at the idol and use the **Kindred Charm**.
 
-The same steps appear in the visual **Multiplayer Item Guide** embedded on the Home, Host, and Join pages. The launcher cannot give you these items; the mod grants them after the intro.
+| Item | Used by | Purpose |
+| --- | --- | --- |
+| Kindred Bell | Host | Opens the world. |
+| Kindred Charm | Joiner | Joins the host's world. |
+| Severed Thread | Everyone | Leaves the session cleanly. |
 
 ## 5. Leave cleanly
 
 1. Joiners use the **Severed Thread** first.
-2. The host uses the Severed Thread last.
-3. After the last player leaves, quit the game from the menu or with Alt+F4.
+2. The host uses it last.
+3. Quit from the game menu.
 
-## 6. Verify and troubleshoot
+## 6. Cracked / repacked builds
 
-- **Home** shows environment chips, the saved session mode, recommended LAN/ZeroTier addresses, and any party peers reported by the mod's log. Empty slots are not a failure; the launcher never fabricates players.
-- **Logs** shows launcher diagnostics and a read-only tail of the mod log. Search and filter by level, use **Copy visible logs** or **Export visible logs**, or **Clear view** to reset only the screen. Log files are never deleted. Use **Copy diagnostics** or **Export report** when asking for help; nothing is uploaded automatically.
-- **Network** shows recommended addresses with copy buttons, adapter classifications, firewall guidance, and two honest tests: a local UDP bind test and a remote probe. A silent probe is inconclusive because the mod may ignore unknown packets. Allow UDP 28100 on private networks; LAN and ZeroTier need no router forwarding, while internet hosting needs the port forwarded on the host's router.
-- **Game Settings** shows installation status, executable validity, executable metadata, the verified game build (or `Unknown`), standalone launch availability, Steam integration, and multiplayer compatibility. Executable metadata is not used as a build verdict. The page also backs up or restores launcher settings plus the mod INI; backups contain the password in plain text inside the mod INI, so keep them private.
-- **About** states the supported build, the player-range caveat, the verified-vs-untested claims, and the operations this launcher refuses to perform.
+The mod only accepts a `sekiro.exe` of exactly `68,005,144` bytes. The **Cracked-build compatibility** card on **Home** applies a hash-verified, reversible patch to the official `sekiro_coop.dll` when the executable size differs. A `.official-backup` is kept and **Restore** is available. The patch never touches the game executable.
 
-### Common blockers
+## 7. Troubleshooting
 
-| Symptom | Meaning |
+| Symptom | Meaning / fix |
 | --- | --- |
-| "Sekiro build unknown" | The executable is valid, but the actual game build could not be verified. Standalone launch is available; the modded launch is blocked until compatibility is verified. |
-| "Sekiro unsupported" | A trusted verifier established that the installed build is unsupported. Multiplayer is unavailable, but standalone launch may still work. |
-| "Steam manifest not found" | Steam integration metadata is missing. This alone does not make the game unsupported and does not block standalone launch. |
-| "me3 missing" | Install me3 or set its path in Mod Manager. |
-| "Mod release unverified" | The DLL does not match the pinned 1.0.11-beta release (or its license/notice files are missing or altered). The folder can be inspected, but the modded launch is refused. |
-| "Mod not configured" | Select the folder containing `sekiro_coop.dll` or import the official ZIP. |
-| "No connection reported" | The mod log has no peer entry. Check the overlay, password, transport, address, and firewall/port forwarding. |
-| No host list | Expected: Sekiro Co-op has no discovery protocol. |
+| Launcher does not start | Install the .NET 8 Desktop Runtime (x64). |
+| No host on Home | Same ZeroTier network, firewall allowed, wait a few seconds. |
+| Join fails | Same password, port `28100`, reachable host IP. |
+| `mod is off` / `Wrong Sekiro version` | Apply the compatibility patch, or use a clean 1.06 executable. |
+| Party slots stay empty | Slots fill only from mod-log evidence; check the in-game overlay. |
+
+Known mod limitations that the launcher cannot fix: NPC dialogue is not mirrored to joiners, item drops differ per player, combat/movement sounds are local, and some boss fights reject extra players.
