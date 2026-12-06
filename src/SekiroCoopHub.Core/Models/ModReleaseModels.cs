@@ -63,6 +63,21 @@ public static class OfficialModRelease
     public const string Version = "1.0.11-beta";
     public const string DllSha256 = "3ED47FCE431128E75FB52338CF2CAFA0C72FD4A73BCDC00F3843D00CD56749F5";
 
+    // Community rebuild of the 1.0.11-beta source with three co-op fixes: NPC
+    // dialogue reaches the joining player, both players get the same enemy
+    // drops, and a boss fight's held start flags are only applied after the
+    // join's load has settled (plus a "no player after load" diagnostic). Its
+    // exe-size check is removed in the Rust source, so the launcher must never
+    // binary-patch it and must keep it instead of the bundled official DLL.
+    // Remote sound is still an open upstream issue.
+    public const string CoopFixVersion = "1.0.11-beta (community build)";
+    public const string CoopFixDllSha256 = "AE4083E1F2178DADCB4C052C84E1AC8105BECAEAB7A4F93FA57AC63054B92308";
+    public const long CoopFixDllSize = 9_830_936;
+    public const string CoopFixProvenance =
+        "Community rebuild of the 1.0.11-beta co-op mod source: NPC dialogue is relayed to " +
+        "joiners, enemy drops are identical for both players, and boss-join flag apply waits " +
+        "for a settled world. Not an upstream binary.";
+
     // The exact DLL produced by the launcher's verified cracked-build patch
     // (official build with only the exe-size gate bypassed). Recognising this
     // hash keeps the mod "verified" after an intentional, reversible patch.
@@ -70,6 +85,11 @@ public static class OfficialModRelease
     // accepted-size path). The older EB 18 patch jumped *into* the error block
     // and made the mod report "Wrong Sekiro version" for every exe.
     public const string CrackedCompatDllSha256 = "324A197F9108F827895904E3201649C7E587A65AC574780E0EBFE11C33EE6D53";
+
+    // Earlier launcher patch (EB 18) that broke the size gate; recognised only so
+    // the launcher can repair it or replace it with a newer build.
+    public const string LegacyInvertedDllSha256 =
+        "4A09A9B73F6B09097CC7A8BD11576AACDC426B5AB07A0A6A42DCA72022CE5516";
     public const string ZipSha256 = "38C4FC4F36F685AD15B841647B731FCC43ACF5A6CBFD1F208BA08F39AA572074";
     public const string BuildString = "f7ada4353b";
     public const string PublicSourceVersion = "1.0.9-beta";
@@ -108,11 +128,27 @@ public static class OfficialModRelease
         PublicSourceCommit,
         RequiredFiles);
 
+    /// <summary>
+    /// The co-op-fixed rebuild shipped in this package. Same version string so
+    /// the DLL metadata check stays quiet, but a distinct hash and provenance.
+    /// </summary>
+    public static ModReleaseEntry CoopFixEntry { get; } = new(
+        CoopFixVersion,
+        CoopFixDllSha256,
+        "Bundled community rebuild (co-op fixes)",
+        null,
+        BuildString,
+        CoopFixProvenance,
+        SignatureStatus,
+        CoopFixDllSize,
+        PublicSourceCommit,
+        RequiredFiles);
+
     public static ModReleaseCatalog CreateCatalog() => new()
     {
         SchemaVersion = 1,
-        CatalogVersion = "builtin-official-1.0.11-beta",
-        Releases = new[] { Entry }
+        CatalogVersion = "builtin-official-1.0.11-beta+coopfix",
+        Releases = new[] { Entry, CoopFixEntry }
     };
 }
 

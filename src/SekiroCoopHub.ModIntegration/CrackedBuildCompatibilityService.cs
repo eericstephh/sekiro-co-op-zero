@@ -20,6 +20,8 @@ public sealed class CrackedBuildCompatibilityService : ICrackedBuildCompatibilit
     public const long PatchOffset = 0x23C9B2;
     public const string OfficialDllSha256 = OfficialModRelease.DllSha256;
     public const string PatchedDllSha256 = OfficialModRelease.CrackedCompatDllSha256;
+    public const string SourceFixedDllSha256 = OfficialModRelease.CoopFixDllSha256;
+    public const long SourceFixedDllSize = OfficialModRelease.CoopFixDllSize;
     public const string BackupSuffix = ".official-backup";
 
     /// <summary>
@@ -28,8 +30,7 @@ public sealed class CrackedBuildCompatibilityService : ICrackedBuildCompatibilit
     /// "Wrong Sekiro version" even on a matching exe. It is recognised only so the
     /// launcher can repair it; it is never produced again.
     /// </summary>
-    public const string LegacyInvertedDllSha256 =
-        "4A09A9B73F6B09097CC7A8BD11576AACDC426B5AB07A0A6A42DCA72022CE5516";
+    public const string LegacyInvertedDllSha256 = OfficialModRelease.LegacyInvertedDllSha256;
 
     private static readonly byte[] OriginalBytes = { 0x75, 0x18 }; // jne: wrong size rejects
     private static readonly byte[] PatchedBytes = { 0x90, 0x90 };  // nop: size check never rejects
@@ -54,6 +55,29 @@ public sealed class CrackedBuildCompatibilityService : ICrackedBuildCompatibilit
         try
         {
             var info = new FileInfo(dllPath);
+            if (info.Length == SourceFixedDllSize)
+            {
+                var coopHash = ArtifactHasher.Sha256File(dllPath);
+                if (string.Equals(coopHash, SourceFixedDllSha256, StringComparison.OrdinalIgnoreCase))
+                {
+                    return new CrackedModPatchStatus(
+                        CrackedModPatchState.SourceFixed,
+                        "This Sekiro Co-op build already accepts a modified 1.06 sekiro.exe in its own " +
+                        "source, so no launcher patch is needed and none will be applied.",
+                        dllPath,
+                        null,
+                        coopHash);
+                }
+
+                return new CrackedModPatchStatus(
+                    CrackedModPatchState.UnknownFile,
+                    $"sekiro_coop.dll is {info.Length:N0} bytes and its SHA-256 is not a known Sekiro " +
+                    "Co-op build. The patch refuses to touch an unknown DLL.",
+                    dllPath,
+                    null,
+                    coopHash);
+            }
+
             if (info.Length != ExpectedDllSize)
             {
                 return new CrackedModPatchStatus(

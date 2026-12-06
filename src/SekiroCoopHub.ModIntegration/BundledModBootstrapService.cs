@@ -46,18 +46,22 @@ public sealed class BundledModBootstrapService : IBundledModBootstrapService
             if (File.Exists(targetDll))
             {
                 var hash = ArtifactHasher.Sha256File(targetDll);
-                var known = string.Equals(hash, OfficialModRelease.DllSha256, StringComparison.OrdinalIgnoreCase) ||
-                            string.Equals(hash, OfficialModRelease.CrackedCompatDllSha256, StringComparison.OrdinalIgnoreCase) ||
-                            string.Equals(hash, CrackedBuildCompatibilityService.LegacyInvertedDllSha256,
-                                StringComparison.OrdinalIgnoreCase);
+                var payloadHash = ArtifactHasher.Sha256File(payloadDll);
+                // This package ships a newer build than earlier ZIPs (official
+                // 1.0.11-beta or its cracked-build patch), so an older install
+                // must be upgraded. A DLL the user built themselves is kept.
+                var shipped = string.Equals(hash, OfficialModRelease.DllSha256, StringComparison.OrdinalIgnoreCase) ||
+                              string.Equals(hash, OfficialModRelease.CrackedCompatDllSha256, StringComparison.OrdinalIgnoreCase) ||
+                              string.Equals(hash, CrackedBuildCompatibilityService.LegacyInvertedDllSha256,
+                                  StringComparison.OrdinalIgnoreCase);
 
-                if (!known)
+                if (!string.Equals(hash, payloadHash, StringComparison.OrdinalIgnoreCase) && shipped)
                 {
                     var backup = targetDll + ".replaced-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss");
                     File.Move(targetDll, backup);
-                    _logger.Warn("ModBootstrap",
-                        $"Replaced an unrecognised {AppConstants.ModDllName} ({hash[..12]}…) with the bundled " +
-                        $"Sekiro Co-op {OfficialModRelease.Version}; the old file is kept at {backup}.");
+                    _logger.Info("ModBootstrap",
+                        $"Updated the installed Sekiro Co-op build ({hash[..12]}) to the bundled co-op-fixed build; " +
+                        $"the previous DLL is kept at {backup}.");
                 }
             }
 

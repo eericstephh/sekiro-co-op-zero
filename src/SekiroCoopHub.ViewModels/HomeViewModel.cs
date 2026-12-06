@@ -426,6 +426,14 @@ public sealed partial class HomeViewModel : PageViewModel
             BuildGateDetail = $"{size:N0} bytes. Sekiro Co-op's version guard is satisfied.";
             BuildGateTone = StatusTone.Success;
         }
+        else if (patch.State == CrackedModPatchState.SourceFixed)
+        {
+            BuildGateTitle = "sekiro.exe differs from the supported 1.06 build";
+            BuildGateDetail =
+                $"{size:N0} bytes; this Sekiro Co-op build accepts a modified 1.06 executable in its own " +
+                "source, so the size difference is expected and no patch is needed.";
+            BuildGateTone = StatusTone.Success;
+        }
         else
         {
             BuildGateTitle = "sekiro.exe differs from the supported 1.06 build";
@@ -437,6 +445,7 @@ public sealed partial class HomeViewModel : PageViewModel
 
         var brokenPatch = patch.State == CrackedModPatchState.BrokenPatch;
         ShowCrackedPatchCard = game.IsCrackedInstall || patch.IsPatched || brokenPatch ||
+                               patch.State == CrackedModPatchState.SourceFixed ||
                                (size is not null && size != expected);
         CrackedPatchAvailable = patch.CanApply && (brokenPatch || (size is not null && size != expected));
         CrackedPatchApplied = patch.IsPatched;

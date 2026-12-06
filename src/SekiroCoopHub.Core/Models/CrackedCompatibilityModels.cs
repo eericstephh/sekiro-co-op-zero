@@ -16,7 +16,13 @@ public enum CrackedModPatchState
     /// size gate straight into its error block, so the mod always reported a wrong
     /// version. Applying the corrected patch repairs it.
     /// </summary>
-    BrokenPatch
+    BrokenPatch,
+
+    /// <summary>
+    /// A build whose Rust source already accepts a modified 1.06 executable. There
+    /// is no size-gate branch to patch (and nothing to restore).
+    /// </summary>
+    SourceFixed
 }
 
 /// <summary>

@@ -4,6 +4,7 @@ using System.IO;
 using System.Reflection;
 using SekiroCoopHub.Core.Abstractions;
 using SekiroCoopHub.Core.Models;
+using SekiroCoopHub.Core.Utilities;
 
 namespace SekiroCoopHub.Infrastructure.Games;
 
@@ -159,7 +160,26 @@ public async Task<LaunchResult> LaunchAsync(
             {
                 if (File.Exists(destPath))
                 {
-                    _logger.Debug("Launch", $"Kept the existing mod DLL at {destPath}.");
+                    // Upgrade a copy this launcher shipped earlier (official,
+                    // patched, or legacy) to the bundled build. A DLL we do not
+                    // recognise is the user's own and is left alone.
+                    var bundledHash = ArtifactHasher.Sha256File(modDllPath);
+                    var destHash = ArtifactHasher.Sha256File(destPath);
+                    var replacesOlder = destHash != bundledHash && IsKnownShippedDll(destHash);
+                    if (replacesOlder)
+                    {
+                        var backup = destPath + ".replaced-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss");
+                        File.Move(destPath, backup);
+                        File.Copy(modDllPath, destPath, overwrite: false);
+                        _logger.Info(
+                            "Launch",
+                            $"Replaced the older mod DLL next to sekiro.exe ({destHash[..12]}...) with the " +
+                            $"bundled build; the old file is kept at {backup}.");
+                    }
+                    else
+                    {
+                        _logger.Debug("Launch", $"Kept the existing mod DLL at {destPath}.");
+                    }
                 }
                 else
                 {
@@ -722,4 +742,13 @@ public async Task<LaunchResult> LaunchAsync(
 
         return null;
     }
+
+    /// <summary>
+    /// A DLL this launcher has shipped before (official, cracked-patched, legacy
+    /// inverted build). Safe to upgrade; anything else belongs to the user.
+    /// </summary>
+    private static bool IsKnownShippedDll(string sha256) =>
+        string.Equals(sha256, OfficialModRelease.DllSha256, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(sha256, OfficialModRelease.CrackedCompatDllSha256, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(sha256, OfficialModRelease.LegacyInvertedDllSha256, StringComparison.OrdinalIgnoreCase);
 }
